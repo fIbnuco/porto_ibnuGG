@@ -545,8 +545,8 @@ function App() {
           {/* LANYARD - ANIMASI ASLI */}
           <div className="relative h-[380px] w-full sm:h-[450px] md:h-[550px] lg:h-[650px]">
             <Lanyard
-              frontImage="/images/fotoibnu.jpeg"
-              imageFit="contain"
+              frontImage="/images/FotoGanteng.jpeg"
+              imageFit="cover"
               orientation="portrait"
               finish="glossy"
               interactive
