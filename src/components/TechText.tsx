@@ -189,10 +189,9 @@ const TechText = ({
     let placed = false;
     let dragging = -1;
     let cursor = '';
-    let introClock = 0;
+    let introStartedAt = performance.now();
     let introKind = '';
     let introducing = false;
-    let fontsReady = !document.fonts;
     let guideAlpha = 0;
     const kicks: Kick[] = [];
     const press = { x: 0, y: 0, time: 0, index: -1 };
@@ -204,11 +203,6 @@ const TechText = ({
     const invalidateLayout = () => {
       layoutKey = '';
       wakeRef.current();
-    };
-
-    const fontsLoaded = () => {
-      fontsReady = true;
-      invalidateLayout();
     };
 
     const family = (s: Settings) => s.fontFamily || getComputedStyle(container).fontFamily || 'sans-serif';
@@ -779,11 +773,11 @@ const TechText = ({
 
       if (s.intro !== introKind) {
         introKind = s.intro;
-        introClock = 0;
+        introStartedAt = now;
       }
       const introOn = introKind !== 'none' && !reducedMotion && glyphs.length > 0;
-      if (introOn && fontsReady) introClock += dt;
-      const progress = introOn ? clamp01((introClock - INTRO_DELAY) / Math.max(0.3, s.introDuration)) : 1;
+      const introElapsed = Math.max(0, (now - introStartedAt) / 1000);
+      const progress = introOn ? clamp01((introElapsed - INTRO_DELAY) / Math.max(0.3, s.introDuration)) : 1;
       introducing = introOn && progress < 1;
 
       const sweeping = !introducing && s.sweep && !reducedMotion && !pointer.inside && dragging < 0;
@@ -1047,7 +1041,7 @@ const TechText = ({
     }
     const schemeQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
     schemeQuery?.addEventListener?.('change', wake);
-    if (document.fonts) document.fonts.ready.then(fontsLoaded, fontsLoaded);
+    if (document.fonts) document.fonts.ready.then(invalidateLayout, invalidateLayout);
 
     resize();
 
@@ -1074,12 +1068,12 @@ const TechText = ({
   return (
     <div
       ref={containerRef}
-      className={`relative w-full h-full touch-pan-y select-none ${className}`.trim()}
+      className={`relative h-full w-full min-w-0 max-w-full touch-pan-y select-none ${className}`.trim()}
       style={style}
       role="img"
       aria-label={text}
     >
-      <canvas ref={canvasRef} className="block w-full h-full" />
+      <canvas ref={canvasRef} className="block h-full w-full max-w-full" />
     </div>
   );
 };

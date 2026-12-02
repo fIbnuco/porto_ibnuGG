@@ -1160,15 +1160,22 @@ const placeFlap = (
         s: fit
       };
     }
-    const gap = 12 * g.scale;
-    const fit = Math.min(0.94, (g.w * 2.3 - gap * (count - 1)) / (count * g.docW));
+    const compact = g.scale < 1.5;
+    const gap = (compact ? 6 : 12) * g.scale;
+    let fit = Math.min(0.94, (g.w * 2.3 - gap * (count - 1)) / (count * g.docW));
+    if (compact) {
+      const viewport = typeof window === 'undefined' ? g.w / 0.62 : window.innerWidth;
+      const extent = viewport / 2 - 14;
+      fit = Math.max(0.2, Math.min(fit, (extent - mid * gap) / ((mid + 0.5) * g.docW)));
+    }
     const step = g.docW * fit + gap;
     const tidy = layout === 'row';
+    const spin = compact ? 0.38 : 0.55;
     return {
       x: g.w / 2 + (rank - mid) * step,
       y: lift + (tidy ? 0 : SPREAD_DROP[rank] * g.h * 0.7),
       z: 0,
-      r: tidy ? 0 : SPREAD_TURN[rank] * 0.55,
+      r: tidy ? 0 : SPREAD_TURN[rank] * spin,
       ry: 0,
       s: fit
     };

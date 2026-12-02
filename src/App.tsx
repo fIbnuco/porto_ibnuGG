@@ -880,7 +880,7 @@
 
 
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
 import Lanyard from "./components/Lanyard";
 import GooeyNav from "./components/GooeyNav";
@@ -966,6 +966,9 @@ function App() {
 
   const isMobile = screenWidth < 640;
   const isTablet = screenWidth >= 640 && screenWidth < 1024;
+  const certificateFolderSize = isMobile
+    ? Math.max(0.85, Math.min(1.2, (screenWidth * 0.62) / 224))
+    : 2;
 
   const heroFont = isMobile ? 36 : isTablet ? 56 : 80;
   const heroHeight = isMobile ? 60 : isTablet ? 80 : 100;
@@ -996,16 +999,26 @@ function App() {
       </div>
 
       {/* NAVBAR */}
-      <nav className="fixed left-1/2 top-3 z-50 w-[calc(100%-16px)] -translate-x-1/2 md:top-6 md:w-auto">
-        <GooeyNav items={navItems} theme="dark" size="md" frame />
-      </nav>
+      <nav className="fixed left-1/2 top-3 z-50 w-max max-w-[calc(100%-16px)] -translate-x-1/2 md:top-6 md:w-auto">
+  <GooeyNav
+    items={navItems}
+    theme="dark"
+    size="sm"
+    frame
+    style={
+      screenWidth < 356
+        ? ({ "--gn-x": "9px", "--gn-gap": "1px" } as CSSProperties)
+        : undefined
+    }
+  />
+</nav>
 
       {/* HOME */}
       <section
         id="home"
         className="relative z-10 flex min-h-[100svh] w-full items-center px-5 py-24 sm:px-8 md:px-16 md:py-28 lg:px-24"
       >
-        <div className="mx-auto grid w-full max-w-[1600px] items-center gap-8 md:grid-cols-2 md:gap-10 lg:gap-16">
+        <div className="mx-auto grid w-full max-w-[1600px] grid-cols-1 items-center gap-8 md:grid-cols-2 md:gap-10 lg:gap-16">
 
           {/* INTRODUCTION */}
           <div className="min-w-0">
@@ -1018,7 +1031,7 @@ function App() {
             {/* TECH TEXT */}
             <div className="my-0 w-full min-w-0">
               <div
-                className="relative flex w-full items-center justify-start overflow-hidden"
+                className="relative flex w-full min-w-0 items-center justify-start overflow-hidden"
                 style={{ height: `${heroHeight}px` }}
               >
                 <TechText
@@ -1055,7 +1068,7 @@ function App() {
             </div>
 
             <ScrollReveal delay={0.15}>
-              <p className="mt-1 max-w-lg text-base leading-relaxed text-gray-300 sm:text-lg">
+              <p className="mt-1 max-w-lg break-words text-base leading-relaxed text-gray-300 sm:text-lg">
                 Saya adalah seorang developer yang senang membangun pengalaman digital modern, interaktif, dan mudah digunakan oleh pengguna.
               </p>
 
@@ -1078,9 +1091,10 @@ function App() {
               imageFit="cover"
               orientation="portrait"
               finish="glossy"
+              size={0.44}
               interactive
               intro
-              className="h-full w-full"
+              className="h-full w-full -translate-x-6 -translate-y-4 sm:-translate-x-8 sm:-translate-y-6 md:-translate-x-10 md:-translate-y-8 lg:-translate-x-14 lg:-translate-y-10"
             />
           </div>
 
@@ -1194,7 +1208,7 @@ function App() {
                 mode="flap"
                 variant="glass"
                 theme="dark"
-                size={isMobile ? 1.2 : 2}
+                size={certificateFolderSize}
                 openOn="click"
                 draggable={false}
                 intro
@@ -1228,7 +1242,7 @@ function App() {
 
           {/* SKILLS ORBIT */}
           <div className="mt-8 flex w-full justify-center overflow-hidden sm:mt-12">
-            <div className="relative h-[360px] w-full max-w-[700px] sm:h-[520px] md:h-[600px]">
+           <div className="relative h-[550px] w-full max-w-[700px] sm:h-[600px] md:h-[680px]">
               <SkillsOrbit />
             </div>
           </div>
@@ -1239,7 +1253,7 @@ function App() {
       {/* MY PROJECTS */}
       <section
         id="projects"
-        className="relative z-10 w-full px-5 pt-6 pb-24 sm:px-8 sm:pt-8 sm:pb-28 md:px-16 md:pt-10 md:pb-32"
+        className="relative z-10 w-full px-5 pt-50 pb-24 sm:px-8 sm:pt-14 sm:pb-28 md:px-16 md:pt-16 md:pb-32"
       >
         <div className="mx-auto flex w-full max-w-[1400px] flex-col items-center text-center">
 

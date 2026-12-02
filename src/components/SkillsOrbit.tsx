@@ -1,4 +1,5 @@
 
+import { useEffect, useRef, useState } from "react";
 import { OrbitingCircles } from "./ui/orbiting-circles";
 
 const SkillIcon = ({
@@ -27,10 +28,31 @@ const SkillIcon = ({
 );
 
 export function SkillsOrbit() {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [radii, setRadii] = useState({ outer: 190, inner: 110 });
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+
+    const update = () => {
+      const width = el.clientWidth;
+      const outer = Math.round(Math.min(190, Math.max(88, (width - 56) / 2)));
+      const inner = Math.round(Math.min(110, Math.max(50, outer * 0.58)));
+      setRadii(prev => (prev.outer === outer && prev.inner === inner ? prev : { outer, inner }));
+    };
+
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="relative flex h-[550px] w-full items-center justify-center overflow-hidden">
+    <div ref={wrapRef} className="relative flex h-[550px] w-full items-center justify-center overflow-hidden">
       {/* Orbit luar */}
-      <OrbitingCircles radius={190} iconSize={50} duration={25}>
+      <OrbitingCircles radius={radii.outer} iconSize={50} duration={25}>
         <SkillIcon slug="html5" name="HTML5" />
 
         <SkillIcon
@@ -48,7 +70,7 @@ export function SkillsOrbit() {
 
       {/* Orbit dalam */}
       <OrbitingCircles
-        radius={110}
+        radius={radii.inner}
         iconSize={45}
         duration={20}
         reverse
