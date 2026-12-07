@@ -1,5 +1,5 @@
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import Lanyard from "./components/Lanyard";
 import GooeyNav from "./components/GooeyNav";
@@ -25,6 +25,8 @@ const navItems = [
   { label: "Projects", href: "#projects" },
   { label: "Contact", href: "#contact" },
 ];
+
+const sectionIds = navItems.map((item) => item.href.replace("#", ""));
 
 const certificateItems = [
   {
@@ -70,6 +72,8 @@ function App() {
   const [screenWidth, setScreenWidth] = useState(
     typeof window !== "undefined" ? window.innerWidth : 1024
   );
+  const [activeNav, setActiveNav] = useState(0);
+  const navLockUntilRef = useRef(0);
 
   useEffect(() => {
     const handleResize = () => {
@@ -82,6 +86,43 @@ function App() {
       window.removeEventListener("resize", handleResize);
     };
   }, []);
+
+  useEffect(() => {
+    const sections = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => !!el);
+    if (!sections.length) return;
+
+    const pickActive = () => {
+      if (Date.now() < navLockUntilRef.current) return;
+      const offset = screenWidth < 768 ? 120 : 150;
+      let current = 0;
+      for (let i = 0; i < sections.length; i++) {
+        const rect = sections[i].getBoundingClientRect();
+        if (rect.top <= offset && rect.bottom > offset) {
+          current = i;
+          break;
+        }
+        if (rect.top <= offset) current = i;
+      }
+      setActiveNav((prev) => (prev === current ? prev : current));
+    };
+
+    const observer = new IntersectionObserver(() => pickActive(), {
+      root: null,
+      rootMargin: "-20% 0px -55% 0px",
+      threshold: [0, 0.25, 0.5],
+    });
+
+    sections.forEach((section) => observer.observe(section));
+    window.addEventListener("scroll", pickActive, { passive: true });
+    pickActive();
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", pickActive);
+    };
+  }, [screenWidth]);
 
   const isMobile = screenWidth < 640;
   const isTablet = screenWidth >= 640 && screenWidth < 1024;
@@ -121,6 +162,11 @@ function App() {
       <nav className="fixed left-1/2 top-3 z-50 w-max max-w-[calc(100%-16px)] -translate-x-1/2 md:top-6 md:w-auto">
   <GooeyNav
     items={navItems}
+    activeIndex={activeNav}
+    onChange={(index) => {
+      setActiveNav(index);
+      navLockUntilRef.current = Date.now() + 700;
+    }}
     theme="dark"
     size="sm"
     frame
@@ -135,12 +181,12 @@ function App() {
       {/* HOME */}
       <section
         id="home"
-        className="relative z-10 flex min-h-[100svh] w-full items-center px-5 py-24 sm:px-8 md:px-16 md:py-28 lg:px-24"
+        className="relative z-10 flex min-h-screen w-full scroll-mt-28 items-center overflow-x-clip overflow-y-visible px-5 pt-24 sm:px-8 sm:pt-28 md:scroll-mt-32 md:px-16 md:pt-0 lg:px-24"
       >
-        <div className="mx-auto grid w-full max-w-[1600px] grid-cols-1 items-center gap-8 md:grid-cols-2 md:gap-10 lg:gap-16">
+        <div className="mx-auto grid w-full max-w-[1600px] grid-cols-1 items-center gap-4 sm:gap-8 md:grid-cols-2 md:gap-10 lg:gap-16">
 
           {/* INTRODUCTION */}
-          <div className="min-w-0">
+          <div className="order-2 min-w-0 sm:order-none">
             <ScrollReveal>
               <p className="mb-2 text-xs font-medium uppercase tracking-[0.2em] text-purple-400 sm:text-sm sm:tracking-[0.3em]">
                 Welcome to my portfolio
@@ -202,7 +248,7 @@ function App() {
 
           {/* LANYARD */}
           <div
-            className="relative h-[340px] w-full sm:h-[450px] md:h-[550px] lg:h-[650px]"
+            className="relative order-1 h-[300px] w-full sm:order-none sm:h-[450px] md:h-[550px] lg:h-[650px]"
             style={{ touchAction: "pan-y" }}
           >
             <Lanyard
@@ -211,9 +257,10 @@ function App() {
               orientation="portrait"
               finish="glossy"
               size={0.44}
+              strapLength={0.72}
               interactive
               intro
-              className="h-full w-full -translate-x-6 -translate-y-4 sm:-translate-x-8 sm:-translate-y-6 md:-translate-x-10 md:-translate-y-8 lg:-translate-x-14 lg:-translate-y-10"
+              className="absolute left-1/2 top-1/2 h-[145%] w-[135%] -translate-x-[calc(50%+1.1rem)] -translate-y-[calc(50%+0.75rem)] sm:h-[155%] sm:w-[145%] sm:-translate-x-[calc(50%+1.75rem)] sm:-translate-y-[calc(50%+1.25rem)] md:h-[165%] md:w-[155%] md:-translate-x-[calc(50%+2.5rem)] md:-translate-y-[calc(50%+2rem)] lg:h-[165%] lg:w-[160%] lg:-translate-x-[calc(50%+3.5rem)] lg:-translate-y-[calc(50%+2.5rem)]"
             />
           </div>
 
@@ -223,7 +270,7 @@ function App() {
       {/* ABOUT ME + CERTIFICATES */}
       <section
         id="about"
-        className="relative z-10 w-full px-5 py-20 sm:px-8 sm:py-28 md:px-16 md:py-32 lg:px-24"
+        className="relative z-10 w-full scroll-mt-28 px-5 py-20 sm:px-8 sm:py-28 md:scroll-mt-32 md:px-16 md:py-32 lg:px-24"
       >
         <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-16 md:gap-20">
 
@@ -341,7 +388,7 @@ function App() {
       {/* SKILLS */}
       <section
         id="skills"
-        className="relative z-10 w-full px-5 pt-20 pb-6 sm:px-8 sm:pt-28 sm:pb-8 md:px-16 md:pt-32 md:pb-10"
+        className="relative z-10 w-full scroll-mt-28 px-5 py-16 sm:px-8 sm:py-20 md:scroll-mt-32 md:px-16 md:py-24 lg:px-24"
       >
         <div className="flex flex-col items-center justify-center text-center">
 
@@ -372,7 +419,7 @@ function App() {
       {/* MY PROJECTS */}
       <section
         id="projects"
-        className="relative z-10 w-full px-5 pt-50 pb-24 sm:px-8 sm:pt-14 sm:pb-28 md:px-16 md:pt-16 md:pb-32"
+        className="relative z-10 w-full scroll-mt-28 px-5 py-16 sm:px-8 sm:py-20 md:scroll-mt-32 md:px-16 md:py-24 lg:px-24"
       >
         <div className="mx-auto flex w-full max-w-[1400px] flex-col items-center text-center">
 
@@ -402,7 +449,7 @@ function App() {
       {/* CONTACT */}
       <section
         id="contact"
-        className="relative z-10 w-full px-5 py-20 sm:px-8 sm:py-28 md:px-16 md:py-32"
+        className="relative z-10 w-full scroll-mt-28 px-5 py-16 sm:px-8 sm:py-20 md:scroll-mt-32 md:px-16 md:py-24 lg:px-24"
       >
         <div className="mx-auto flex w-full max-w-[1400px] flex-col items-center text-center">
 

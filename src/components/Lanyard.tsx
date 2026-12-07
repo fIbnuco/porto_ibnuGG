@@ -941,6 +941,12 @@ const Lanyard = ({
     const canvas = renderer.domElement;
     canvas.className = 'lanyard-canvas';
     canvas.setAttribute('aria-hidden', 'true');
+    canvas.style.position = 'absolute';
+    canvas.style.left = '50%';
+    canvas.style.top = '50%';
+    canvas.style.transform = 'translate(-50%, -50%)';
+    canvas.style.maxWidth = 'none';
+    container.style.overflow = 'visible';
     container.appendChild(canvas);
 
     const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -1035,6 +1041,7 @@ const Lanyard = ({
     const tuck = new THREE.Vector3();
     const curve = new THREE.CatmullRomCurve3(controls, false, 'centripetal');
     const view = { width: 1, height: 1 };
+    const layoutView = { width: 1, height: 1, left: 0, top: 0 };
     let layout = cardLayout('portrait', 0.3);
     let applied: Applied = {};
     let strapScale = STRAP_WIDTH;
@@ -1082,10 +1089,13 @@ const Lanyard = ({
     const frameView = () => {
       const s = settingsRef.current!;
       const aspect = view.width / view.height;
-      let viewHeight = layout.height / clamp(s.size, 0.15, 0.9);
+      const layoutAspect = layoutView.width / layoutView.height;
+      let baseViewHeight = layout.height / clamp(s.size, 0.15, 0.9);
       const minimumWidth = layout.width / 0.72;
-      if (viewHeight * aspect < minimumWidth) viewHeight = minimumWidth / aspect;
-      const viewWidth = viewHeight * aspect;
+      if (baseViewHeight * layoutAspect < minimumWidth) baseViewHeight = minimumWidth / layoutAspect;
+      const baseViewWidth = baseViewHeight * layoutAspect;
+      const scale = view.height / layoutView.height;
+      const viewHeight = baseViewHeight * scale;
       camera.aspect = aspect;
       camera.position.set(0, 0, viewHeight / 2 / Math.tan((FOV * Math.PI) / 360));
       camera.lookAt(0, 0, 0);
@@ -1094,9 +1104,9 @@ const Lanyard = ({
       foilUniforms.foilKey.value.set(-2.5, 4, 6).normalize().transformDirection(camera.matrixWorldInverse);
       foilUniforms.foilFill.value.set(3, -1, 4).normalize().transformDirection(camera.matrixWorldInverse);
       foilUniforms.foilTop.value.set(0.5, 4.5, 8).normalize().transformDirection(camera.matrixWorldInverse);
-      const anchorX = ((ANCHORS[s.anchor] ?? 0.5) - 0.5) * viewWidth;
-      const anchorY = viewHeight / 2 + 0.2;
-      const cardTop = viewHeight / 2 - viewHeight * mix(0.12, 0.42, clamp(s.strapLength, 0, 1));
+      const anchorX = ((ANCHORS[s.anchor] ?? 0.5) - 0.5) * baseViewWidth;
+      const anchorY = baseViewHeight / 2 + 0.2;
+      const cardTop = baseViewHeight / 2 - baseViewHeight * mix(0.12, 0.42, clamp(s.strapLength, 0, 1));
       const hangTop = cardTop + (layout.hangY - layout.height / 2);
       sim.anchor.set(anchorX, anchorY, 0);
       configureSimulation(sim, layout, anchorY - hangTop);
@@ -1412,16 +1422,34 @@ const Lanyard = ({
     canvas.addEventListener('touchstart', onTouchStart, { passive: false });
 
     const resize = () => {
-      view.width = Math.max(1, container.clientWidth);
-      view.height = Math.max(1, container.clientHeight);
+      const rect = container.getBoundingClientRect();
+      layoutView.width = Math.max(1, container.clientWidth);
+      layoutView.height = Math.max(1, container.clientHeight);
+      layoutView.left = rect.left;
+      layoutView.top = rect.top;
+
+      const vw = window.innerWidth || layoutView.width;
+      const isDesktop = vw >= 1024;
+      const isTablet = vw >= 640;
+      // Extra render space around the layout box (keeps physics/camera anchored to layout box).
+      const extraX = isDesktop ? 0.32 : isTablet ? 0.28 : 0.18;
+      const extraTop = isDesktop ? 0.34 : isTablet ? 0.3 : 0.18;
+      const extraBottom = isDesktop ? 0.34 : isTablet ? 0.34 : 0.28;
+
+      view.width = Math.max(1, Math.round(layoutView.width * (1 + extraX * 2)));
+      view.height = Math.max(1, Math.round(layoutView.height * (1 + extraTop + extraBottom)));
+
+      canvas.style.width = `${view.width}px`;
+      canvas.style.height = `${view.height}px`;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(view.width, view.height);
+      renderer.setSize(view.width, view.height, false);
       apply();
       render();
     };
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
+    window.addEventListener('resize', resize);
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       if (visible) start();
@@ -1440,6 +1468,7 @@ const Lanyard = ({
       cancelAnimationFrame(raf);
       applyRef.current = null;
       resizeObserver.disconnect();
+      window.removeEventListener('resize', resize);
       intersectionObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
       canvas.removeEventListener('pointerdown', onPointerDown);
