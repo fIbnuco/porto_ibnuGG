@@ -433,8 +433,7 @@ function App() {
             </h2>
 
             <p className="mt-6 max-w-2xl text-base leading-relaxed text-gray-300 sm:text-lg">
-              Here are some projects I have worked on.
-              Open the folder to explore my work.
+             Berikut adalah beberapa proyek yang pernah saya kerjakan.
             </p>
           </ScrollReveal>
 
@@ -464,9 +463,9 @@ function App() {
             </h2>
 
             <p className="mt-6 max-w-2xl text-base leading-relaxed text-gray-300 sm:text-lg">
-              Have a project in mind or just want to say hello?
-              Feel free to reach out. I'm always open to discussing
-              new projects and creative ideas.
+              Punya proyek dalam pikiran atau hanya ingin mengatakan halo?
+              Jangan ragu untuk menghubungi saya. Saya selalu terbuka untuk membahas
+              proyek baru dan ide-ide kreatif.
             </p>
           </ScrollReveal>
 
@@ -495,7 +494,7 @@ function App() {
                 </h3>
 
                 <p className="mt-3 text-sm leading-relaxed text-gray-400">
-                  Send me an email for collaboration, questions, or project inquiries.
+                 Kirimkan email kepada saya untuk keperluan kolaborasi, pertanyaan, atau konsultasi proyek.
                 </p>
 
                 <p className="mt-6 text-sm font-medium text-purple-400">
@@ -528,7 +527,7 @@ function App() {
                 </h3>
 
                 <p className="mt-3 text-sm leading-relaxed text-gray-400">
-                  Contact me directly through WhatsApp for a faster conversation.
+                  Hubungi saya langsung melalui WhatsApp untuk percakapan yang lebih cepat.
                 </p>
 
                 <p className="mt-6 text-sm font-medium text-purple-400">
@@ -561,7 +560,7 @@ function App() {
                 </h3>
 
                 <p className="mt-3 text-sm leading-relaxed text-gray-400">
-                  Explore my repositories, projects, and development journey.
+                 Jelajahi repositori, proyek, dan perjalanan saya dalam dunia pengembangan.
                 </p>
 
                 <p className="mt-6 text-sm font-medium text-purple-400">
