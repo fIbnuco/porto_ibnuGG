@@ -62,7 +62,7 @@ export function SkillsOrbit() {
         />
 
         <SkillIcon slug="javascript" name="JavaScript" />
-        <SkillIcon slug="typescript" name="TypeScript" />
+        {/* <SkillIcon slug="typescript" name="TypeScript" /> */}
         <SkillIcon slug="react" name="React" />
         <SkillIcon slug="tailwindcss" name="Tailwind CSS" />
         <SkillIcon slug="vite" name="Vite" />
@@ -78,7 +78,7 @@ export function SkillsOrbit() {
         <SkillIcon slug="python" name="Python" />
         <SkillIcon slug="flask" name="Flask" />
         <SkillIcon slug="mysql" name="MySQL" />
-        <SkillIcon slug="postgresql" name="PostgreSQL" />
+        {/* <SkillIcon slug="postgresql" name="PostgreSQL" /> */}
         <SkillIcon slug="git" name="Git" />
         <SkillIcon slug="github" name="GitHub" />
         <SkillIcon slug="figma" name="Figma" />

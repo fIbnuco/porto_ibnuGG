@@ -1,202 +1,3 @@
-
-// import { useRef, useState } from "react";
-// import type { MouseEvent, TouchEvent } from "react";
-// import "./ProjectsCarousel.css";
-
-// type Project = {
-//   title: string;
-//   category: string;
-//   year: string;
-//   description: string;
-//   image: string;
-//   technologies: string[];
-//   link: string;
-// };
-
-// const projects: Project[] = [
-//   {
-//     title: "GadgetKu ID",
-//     category: "E-Commerce Website",
-//     year: "2026",
-//     description:
-//       "A gadget e-commerce application with product management and checkout features.",
-//     image: "/images/gadgetku.png",
-//     technologies: ["React", "Vite", "Flask", "MySQL"],
-//     link: "https://github.com/fIbnuco/gadgetku-id",
-//   },
-//   {
-//     title: "Waste Detection",
-//     category: "AI / Computer Vision",
-//     year: "2026",
-//     description:
-//       "An object detection system for classifying organic and inorganic waste using YOLO.",
-//     image: "/images/waste-detection.png",
-//     technologies: ["Python", "YOLOv8n", "YOLOv9t", "Flask"],
-//     link: "",
-//   },
-// ];
-
-// export default function ProjectsCarousel() {
-//   const [activeIndex, setActiveIndex] = useState(0);
-//   const touchStartX = useRef<number | null>(null);
-
-//   const total = projects.length;
-
-//   // Mengambil proyek berdasarkan posisi kartu
-//   const getProject = (offset: number) => {
-//     return projects[(activeIndex + offset + total) % total];
-//   };
-
-//   // Navigasi ke proyek sebelumnya
-//   const prev = () => {
-//     setActiveIndex((current) => (current - 1 + total) % total);
-//   };
-
-//   // Navigasi ke proyek berikutnya
-//   const next = () => {
-//     setActiveIndex((current) => (current + 1) % total);
-//   };
-
-//   // Klik area kiri atau kanan di luar kartu aktif
-//   const handleStageClick = (event: MouseEvent<HTMLDivElement>) => {
-//     const stage = event.currentTarget;
-//     const activeCard = stage.querySelector(".project-card.active");
-
-//     if (!activeCard) return;
-
-//     const stageRect = stage.getBoundingClientRect();
-//     const activeRect = activeCard.getBoundingClientRect();
-
-//     const clickX = event.clientX;
-//     const clickY = event.clientY;
-
-//     const isInsideActiveCard =
-//       clickX >= activeRect.left &&
-//       clickX <= activeRect.right &&
-//       clickY >= activeRect.top &&
-//       clickY <= activeRect.bottom;
-
-//     // Jika klik pada kartu tengah, jangan pindah
-//     if (isInsideActiveCard) return;
-
-//     // Klik area kiri
-//     if (clickX < stageRect.left + stageRect.width / 2) {
-//       prev();
-//     }
-//     // Klik area kanan
-//     else {
-//       next();
-//     }
-//   };
-
-//   // Swipe mulai
-//   const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
-//     touchStartX.current = event.touches[0].clientX;
-//   };
-
-//   // Swipe selesai
-//   const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
-//     if (touchStartX.current === null) return;
-
-//     const difference =
-//       event.changedTouches[0].clientX - touchStartX.current;
-
-//     if (difference > 50) {
-//       prev();
-//     } else if (difference < -50) {
-//       next();
-//     }
-
-//     touchStartX.current = null;
-//   };
-
-//   return (
-//     <section className="projects-carousel">
-//       <div
-//         className="carousel-stage"
-//         onClick={handleStageClick}
-//         onTouchStart={handleTouchStart}
-//         onTouchEnd={handleTouchEnd}
-//       >
-//         {[-1, 0, 1].map((offset) => {
-//           const project = getProject(offset);
-
-//           return (
-//             <article
-//               key={`${project.title}-${offset}`}
-//               className={`project-card ${
-//                 offset === 0
-//                   ? "active"
-//                   : offset === -1
-//                     ? "left"
-//                     : "right"
-//               }`}
-//             >
-//               <div className="project-image">
-//                 <img src={project.image} alt={project.title} />
-//               </div>
-
-//               <div className="project-content">
-//                 <div className="project-meta">
-//                   <span>{project.category}</span>
-//                   <span>{project.year}</span>
-//                 </div>
-
-//                 <h3>{project.title}</h3>
-
-//                 <p className="project-description">
-//                   {project.description}
-//                 </p>
-
-//                 <div className="project-technologies">
-//                   {project.technologies.map((technology) => (
-//                     <span key={technology}>{technology}</span>
-//                   ))}
-//                 </div>
-
-//                 <a
-//                   href={project.link || undefined}
-//                   target="_blank"
-//                   rel="noopener noreferrer"
-//                   className="project-link"
-//                   onClick={(event) => {
-//                     event.stopPropagation();
-
-//                     if (!project.link) {
-//                       event.preventDefault();
-//                     }
-//                   }}
-//                   aria-disabled={!project.link}
-//                 >
-//                   OPEN PROJECT <span>↗</span>
-//                 </a>
-//               </div>
-//             </article>
-//           );
-//         })}
-//       </div>
-
-//       {/* CAROUSEL CONTROLS */}
-//       <div className="carousel-controls">
-//         <button onClick={prev} aria-label="Previous project">
-//           ←
-//         </button>
-
-//         <span>
-//           {String(activeIndex + 1).padStart(2, "0")} /{" "}
-//           {String(total).padStart(2, "0")}
-//         </span>
-
-//         <button onClick={next} aria-label="Next project">
-//           →
-//         </button>
-//       </div>
-//     </section>
-//   );
-// }
-
-
-
 import { useRef, useState } from "react";
 import type { PointerEvent, MouseEvent } from "react";
 import "./ProjectsCarousel.css";
@@ -257,7 +58,7 @@ const projects: Project[] = [
     description:
       "Platform belanja fashion online yang menyediakan fitur penjelajahan produk, variasi produk, keranjang belanja, pengelolaan pesanan, dan pengalaman berbelanja yang mudah digunakan.",
     image: "/images/Fasion.png",
-    technologies: ["HTML", "FLASK"],
+    technologies: ["TypeScript", "FLASK","PostgreSQL"],
     demo: "",
     link: "https://github.com/fIbnuco/FasionHub---Online-Fashion-Store",
     linkLabel: "GITHUB",
@@ -269,7 +70,7 @@ const projects: Project[] = [
     description:
       "Platform perjalanan yang dirancang untuk membantu pengguna menjelajahi destinasi, menemukan informasi wisata, dan merencanakan perjalanan dengan lebih mudah.",
     image: "/images/goexplore.png",
-    technologies: ["React.js", "FLASK"],
+    technologies: ["React.js", "FLASK", "MySQL"],
     demo: "",
     link: "https://github.com/fIbnuco/GoExplore",
     linkLabel: "GITHUB",
@@ -298,6 +99,20 @@ const projects: Project[] = [
     link: "https://www.figma.com/design/VMszSfzOGh9n71gi96qbOl/Website-Mac-Os--Copy-?node-id=0-1&p=f&t=CqLQvBi9sKsYxs8H-0",
     linkLabel: "FIGMA",
   },
+
+{
+  title: "KopiKita",
+  category: "Coffee Shop Application",
+  year: "2026",
+  description:
+    "Aplikasi pemesanan kopi yang memungkinkan pelanggan melihat menu, memilih produk, melakukan pemesanan, dan mengambil pesanan langsung di kedai. Dilengkapi dashboard admin untuk mengelola produk dan pesanan.",
+  image: "/images/kopikita.png",
+  technologies: ["Flutter", "Flask", "MySQL"],
+  demo: "",
+  link: "https://github.com/fIbnuco/kopikita",
+  linkLabel: "GITHUB",
+},
+
 ];
 
 export default function ProjectsCarousel() {
