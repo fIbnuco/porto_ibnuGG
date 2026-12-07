@@ -68,7 +68,7 @@ const projects: Project[] = [
     category: "Travel Website",
     year: "2026",
     description:
-      "Platform perjalanan yang dirancang untuk membantu pengguna menjelajahi destinasi, menemukan informasi wisata, dan merencanakan perjalanan dengan lebih mudah.",
+      "Sistem Rekomendasi Paket Wisata berbasis Sistem Pendukung Keputusan (SPK) untuk membantu pengguna menentukan pilihan paket wisata sesuai dengan kriteria yang ditentukan.",
     image: "/images/goexplore.png",
     technologies: ["React.js", "FLASK", "MySQL"],
     demo: "",
